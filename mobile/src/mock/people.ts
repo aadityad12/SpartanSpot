@@ -40,5 +40,5 @@ export const admin: AdminProfile = {
   name: 'Jordan Rivera',
   initials: 'JR',
   title: 'Parking Enforcement Lead',
-  email: 'parking-services@sjsu.edu',
+  email: 'admin@sjsu.edu',
 };

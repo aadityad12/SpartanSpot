@@ -12,7 +12,9 @@
       "bundleIdentifier": "com.spartanspot.mobile",
       "infoPlist": {
         "NSLocalNetworkUsageDescription": "Connect to your parking detection server on your local network.",
-        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
       }
     },
     "android": {
@@ -24,16 +26,25 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": { "bundler": "metro", "favicon": "./assets/favicon.png" },
-    "experiments": { "typedRoutes": true },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "experiments": {
+      "typedRoutes": true
+    },
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-splash-screen", {
-        "image": "./assets/splash-icon.png",
-        "imageWidth": 140,
-        "backgroundColor": "#173B58"
-      }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "backgroundColor": "#173B58"
+        }
+      ],
+      "expo-sharing"
     ]
   }
 }

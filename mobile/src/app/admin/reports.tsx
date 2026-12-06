@@ -26,7 +26,7 @@ export default function AdminReportsScreen() {
   const report = dailyReport(offset);
   const wide = width >= 900;
 
-  const exportCard = <ExportCard fileName={reportFileName(now, offset)} />;
+  const exportCard = <ExportCard fileName={reportFileName(now, offset)} report={report} day={weekdayName(now, offset)} />;
   const chart = <HourlyChart report={report} />;
   const garages = <GarageTable report={report} />;
   const violations = <ViolationsList violations={report.violations} />;

@@ -1,15 +1,34 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getSpot, type Spot, type SpotStatus } from './mock/garages';
-import { admin, student, type AdminProfile, type StudentProfile, type Vehicle } from './mock/people';
+import { admin, student as sampleStudent, type AdminProfile, type StudentProfile, type Vehicle } from './mock/people';
 import { initialPermit, paymentHistory, plans, type Payment, type Permit, type Plan } from './mock/permits';
 import { defaultRules, seedReservations, type Reservation, type Rules } from './mock/reservations';
 
 export type Role = 'student' | 'admin';
+// Course-project sign-in: an @sjsu.edu email is the whole identity. No password, no verification.
+// Accounts are kept on this device only (AsyncStorage).
+export type Account = {
+  email: string;
+  name: string;
+  sjsuId: string;
+  major: string;
+  vehicles: Vehicle[];
+  permit: Permit | null;
+  payments: Payment[];
+};
+export type AuthResult = { ok: true; role: Role } | { ok: false; reason: string };
+export const ADMIN_EMAIL = 'admin@sjsu.edu';
 export type CreateResult = { ok: true; reservation: Reservation } | { ok: false; reason: string };
 export type PurchaseOptions = { validFrom?: string; validUntil?: string; method?: string };
 export type Demo = {
   role: Role | null;
-  signIn: (role: Role) => void;
+  accountsReady: boolean;
+  accounts: Account[];
+  signIn: (email: string) => AuthResult;
+  signUp: (name: string, email: string) => AuthResult;
+  // Demo deep links (`/sign-in?as=student|admin`) sign in as the sample student or the admin.
+  signInAs: (role: Role) => void;
   signOut: () => void;
   student: StudentProfile;
   admin: AdminProfile;
@@ -45,6 +64,50 @@ export type Demo = {
 };
 
 const DemoContext = createContext<Demo | null>(null);
+
+const ACCOUNTS_KEY = 'spartanspot.accounts.v1';
+
+const sampleAccount: Account = {
+  email: sampleStudent.email,
+  name: sampleStudent.name,
+  sjsuId: sampleStudent.sjsuId,
+  major: sampleStudent.major,
+  vehicles: sampleStudent.vehicles,
+  permit: initialPermit,
+  payments: paymentHistory,
+};
+
+export function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+export function isSjsuEmail(email: string) {
+  return /^[^\s@]+@sjsu\.edu$/.test(normalizeEmail(email));
+}
+
+function initialsOf(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2);
+  return letters.toUpperCase();
+}
+
+function toProfile(account: Account): StudentProfile {
+  return {
+    id: account.email,
+    name: account.name,
+    initials: initialsOf(account.name),
+    sjsuId: account.sjsuId,
+    email: account.email,
+    major: account.major,
+    vehicles: account.vehicles,
+  };
+}
+
+function isAccount(value: unknown): value is Account {
+  const item = value as Account;
+  return !!item && typeof item.email === 'string' && typeof item.name === 'string'
+    && Array.isArray(item.vehicles) && Array.isArray(item.payments);
+}
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -85,12 +148,74 @@ function permitEnd(planId: Plan['id'], from: Date) {
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<Role | null>(null);
+  const [accounts, setAccounts] = useState<Account[]>([sampleAccount]);
+  const [accountsReady, setAccountsReady] = useState(false);
+  const [currentEmail, setCurrentEmail] = useState<string | null>(null);
   const [reservations, setReservations] = useState<Reservation[]>(seedReservations);
   const [rules, setRules] = useState<Rules>(defaultRules);
   const [adminHolds, setAdminHolds] = useState<Record<string, string>>({});
-  const [permit, setPermit] = useState<Permit | null>(initialPermit);
-  const [payments, setPayments] = useState<Payment[]>(paymentHistory);
-  const [vehicles, setVehicles] = useState<Vehicle[]>(student.vehicles);
+
+  useEffect(() => {
+    let mounted = true;
+    AsyncStorage.getItem(ACCOUNTS_KEY).then(value => {
+      if (!value || !mounted) return;
+      const saved = JSON.parse(value);
+      const list: Account[] = Array.isArray(saved) ? saved.filter(isAccount) : [];
+      // The sample student always exists so the demo links keep working.
+      setAccounts(list.some(item => item.email === sampleAccount.email) ? list : [sampleAccount, ...list]);
+    }).catch(() => {})
+      .finally(() => { if (mounted) setAccountsReady(true); });
+    return () => { mounted = false; };
+  }, []);
+
+  useEffect(() => {
+    if (accountsReady) AsyncStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)).catch(() => {});
+  }, [accounts, accountsReady]);
+
+  const account = accounts.find(item => item.email === currentEmail) ?? sampleAccount;
+  const student = useMemo(() => toProfile(account), [account]);
+  const { vehicles, permit, payments } = account;
+
+  // Applies a change to the signed-in student's account.
+  const updateAccount = useCallback((change: (current: Account) => Account) => {
+    setAccounts(list => list.map(item => (item.email === (currentEmail ?? sampleAccount.email) ? change(item) : item)));
+  }, [currentEmail]);
+
+  const signIn = useCallback((input: string): AuthResult => {
+    const email = normalizeEmail(input);
+    if (!isSjsuEmail(email)) return { ok: false, reason: 'Use your @sjsu.edu email address.' };
+    if (email === ADMIN_EMAIL) {
+      setCurrentEmail(null);
+      setRole('admin');
+      return { ok: true, role: 'admin' };
+    }
+    if (!accounts.some(item => item.email === email)) {
+      return { ok: false, reason: 'No account uses that email yet. Sign up first.' };
+    }
+    setCurrentEmail(email);
+    setRole('student');
+    return { ok: true, role: 'student' };
+  }, [accounts]);
+
+  const signUp = useCallback((nameInput: string, input: string): AuthResult => {
+    const name = nameInput.trim().replace(/\s+/g, ' ');
+    const email = normalizeEmail(input);
+    if (!name) return { ok: false, reason: 'Enter your name.' };
+    if (!isSjsuEmail(email)) return { ok: false, reason: 'Use your @sjsu.edu email address.' };
+    if (email === ADMIN_EMAIL) return { ok: false, reason: 'That address is reserved for Parking Services. Sign in instead.' };
+    if (accounts.some(item => item.email === email)) {
+      return { ok: false, reason: 'An account already uses that email. Sign in instead.' };
+    }
+    setAccounts(list => [...list, { email, name, sjsuId: '', major: '', vehicles: [], permit: null, payments: [] }]);
+    setCurrentEmail(email);
+    setRole('student');
+    return { ok: true, role: 'student' };
+  }, [accounts]);
+
+  const signInAs = useCallback((next: Role) => {
+    setCurrentEmail(next === 'student' ? sampleAccount.email : null);
+    setRole(next);
+  }, []);
 
   const usage = useCallback((date: Date) => {
     const mine = reservations.filter(item => item.holder === student.name && item.status !== 'cancelled');
@@ -98,7 +223,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       today: mine.filter(item => isSameDay(new Date(item.start), date)).length,
       month: mine.filter(item => isSameMonth(new Date(item.start), date)).length,
     };
-  }, [reservations]);
+  }, [reservations, student.name]);
 
   const spotStatus = useCallback((spot: Spot): SpotStatus => {
     if (adminHolds[spot.id]) return 'reserved';
@@ -165,7 +290,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     };
     setReservations(current => [reservation, ...current]);
     return { ok: true, reservation };
-  }, [reservations, rules, spotStatus, usage]);
+  }, [reservations, rules, spotStatus, usage, student.name]);
 
   const cancelReservation = useCallback((id: string) => {
     setReservations(current => current.map(item => (item.id === id ? { ...item, status: 'cancelled' } : item)));
@@ -193,8 +318,10 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       status: 'active',
       confirmation: randomCode('PRM', 4),
     };
-    setPermit(next);
-    setPayments(current => [
+    updateAccount(current => ({
+      ...current,
+      permit: next,
+      payments: [
       {
         id: `pay-${today.getTime().toString(36)}`,
         date: toDateOnly(today),
@@ -202,33 +329,42 @@ export function DemoProvider({ children }: { children: ReactNode }) {
         amount: plan.price,
         method: options.method ?? 'Visa •••• 4242',
       },
-      ...current,
-    ]);
+      ...current.payments,
+      ],
+    }));
     return next;
-  }, []);
+  }, [updateAccount]);
 
   const addVehicle = useCallback((vehicle: Omit<Vehicle, 'id'>) => {
     const added: Vehicle = { ...vehicle, id: `veh-${Date.now().toString(36)}` };
-    setVehicles(current => {
+    updateAccount(account => {
+      const current = account.vehicles;
       const others = vehicle.primary ? current.map(item => ({ ...item, primary: false })) : current;
-      return [...others, { ...added, primary: vehicle.primary || current.length === 0 }];
+      return { ...account, vehicles: [...others, { ...added, primary: vehicle.primary || current.length === 0 }] };
     });
-  }, []);
+  }, [updateAccount]);
 
   const removeVehicle = useCallback((id: string) => {
-    setVehicles(current => {
-      const remaining = current.filter(item => item.id !== id);
+    updateAccount(account => {
+      const remaining = account.vehicles.filter(item => item.id !== id);
       if (remaining.length > 0 && !remaining.some(item => item.primary)) {
         remaining[0] = { ...remaining[0], primary: true };
       }
-      return remaining;
+      return { ...account, vehicles: remaining };
     });
-  }, []);
+  }, [updateAccount]);
 
   const value = useMemo<Demo>(() => ({
     role,
-    signIn: setRole,
-    signOut: () => setRole(null),
+    accountsReady,
+    accounts,
+    signIn,
+    signUp,
+    signInAs,
+    signOut: () => {
+      setRole(null);
+      setCurrentEmail(null);
+    },
     student,
     admin,
     reservations,
@@ -246,7 +382,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     vehicles,
     addVehicle,
     removeVehicle,
-  }), [role, reservations, createReservation, cancelReservation, usage, rules, adminHolds, setAdminHold,
+  }), [role, accountsReady, accounts, signIn, signUp, signInAs, student, reservations, createReservation, cancelReservation, usage, rules, adminHolds, setAdminHold,
     spotStatus, permit, purchasePlan, payments, vehicles, addVehicle, removeVehicle]);
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;

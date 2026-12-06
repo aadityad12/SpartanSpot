@@ -21,9 +21,9 @@ export function ProfileCard({ student }: { student: StudentProfile }) {
       </View>
       <View style={styles.text}>
         <Text style={styles.name}>{student.name}</Text>
-        <Detail icon="hash" text={`SJSU ID ${student.sjsuId}`} />
+        {student.sjsuId ? <Detail icon="hash" text={`SJSU ID ${student.sjsuId}`} /> : null}
         <Detail icon="mail" text={student.email} />
-        <Detail icon="book-open" text={student.major} />
+        {student.major ? <Detail icon="book-open" text={student.major} /> : null}
       </View>
     </Card>
   );

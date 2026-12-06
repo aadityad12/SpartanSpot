@@ -252,6 +252,13 @@ The concept app currently contains sample screens and sample data for:
 - Occupancy reports
 - Insights and campus events
 
+Sign in with any `@sjsu.edu` email address (Sign up first for a new one). There
+is no password or email verification in the concept app, and accounts are saved
+on the device only. `admin@sjsu.edu` opens the Parking Services view, and
+`sammy.spartan@sjsu.edu` is the sample student. The Reports screen exports a
+real PDF (on web, choose "Save as PDF" in the print dialog), and the plate
+lookup also finds vehicles and permits registered in the app.
+
 The mobile app starts in sample-data mode. Its in-memory demo state resets when
 the page reloads. Backend login, reservations, and live parking data are being
 connected incrementally.

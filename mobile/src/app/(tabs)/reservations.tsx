@@ -11,7 +11,9 @@ import { Button, EmptyState } from '../../components/ui';
 import { useDemo } from '../../demo';
 
 export default function ReservationsScreen() {
-  const { reservations, rules, usage } = useDemo();
+  const { reservations: all, rules, usage, student } = useDemo();
+  // Only the signed-in student's bookings; Parking Services sees everyone's.
+  const reservations = useMemo(() => all.filter(item => item.holder === student.name), [all, student.name]);
   const now = useNow();
   const [picking, setPicking] = useState(false);
 

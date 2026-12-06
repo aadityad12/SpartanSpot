@@ -4,12 +4,14 @@ import { AdminHeader, Screen } from '../../components/kit';
 import { FIRST_CITATION_NUMBER } from '../../components/admin/lookup/citations';
 import { PlateResult, type Violation } from '../../components/admin/lookup/PlateResult';
 import { PlateSearch } from '../../components/admin/lookup/PlateSearch';
-import { findPlate } from '../../mock/plates';
+import { lookupPlate } from '../../components/admin/lookup/lookup';
+import { useDemo } from '../../demo';
 
 const MAX_RECENT = 5;
 
 export default function AdminLookupScreen() {
   const { width } = useWindowDimensions();
+  const { accounts } = useDemo();
   const wide = width >= 900;
   const [searched, setSearched] = useState<string | null>(null);
   const [recent, setRecent] = useState<string[]>([]);
@@ -37,7 +39,7 @@ export default function AdminLookupScreen() {
         <PlateResult
           key={searched}
           plate={searched}
-          record={findPlate(searched)}
+          record={lookupPlate(searched, accounts)}
           wide={wide}
           extraViolations={citations[searched] ?? []}
           nextCitationNumber={FIRST_CITATION_NUMBER + issuedCount}

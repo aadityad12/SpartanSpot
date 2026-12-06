@@ -83,17 +83,6 @@ export default function AccountScreen() {
       </Group>
 
       <SectionHeader title="Account" />
-      <Group>
-        <ListRow
-          icon="shield"
-          title="Switch to Parking Services view"
-          subtitle="Sign in as an administrator"
-          onPress={() => {
-            signOut();
-            router.replace('/sign-in?as=admin');
-          }}
-        />
-      </Group>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Sign out"

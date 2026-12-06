@@ -70,7 +70,7 @@ export function PlateSearch({
 
       <View style={styles.note}>
         <Icon name="info" size={14} color={colors.muted} />
-        <Text style={styles.noteText}>Manual entry. Automatic plate reading from cameras is planned.</Text>
+        <Text style={styles.noteText}>Checks vehicles and permits registered in the app, plus sample records.</Text>
       </View>
     </Card>
   );

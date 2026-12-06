@@ -10,7 +10,7 @@ To open any route directly, use a sign-in deep link, for example `/sign-in?as=st
 
 | Route | Screen | Requirement demonstrated |
 | --- | --- | --- |
-| `/sign-in` | Sign-in and role picker (Student or Parking Services). Also handles the `?as=&next=` demo links. | Demo entry point |
+| `/sign-in` | Email-only sign in and sign up. Only `@sjsu.edu` addresses are accepted; there is no password or email verification. `admin@sjsu.edu` signs in as Parking Services; the sample student is `sammy.spartan@sjsu.edu`. Accounts are saved on the device. Also handles the `?as=&next=` demo links. | Demo entry point |
 | `/` | Find parking: total open-spot count, campus map with a pin per garage, searchable and filterable garage list. | Student US01 (real-time available spaces), System US01 (totals) |
 | `/lot/[id]` | Garage details with a live level map. Green is available, red is occupied, gold is reserved. Per-level counts, selected-spot details, and the reason an occupied spot cannot be reserved. IDs: `north`, `south`, `west`, `south-campus`. | Student US01, System US01, System US04 |
 | `/reserve/[lotId]` | Four-step reservation flow (spot, time, payment and vehicle, review) with the daily and monthly limits and rejections for unavailable spots. | Student US04 (book, pay, reservation code), System US04 |
@@ -29,10 +29,10 @@ To open any route directly, use a sign-in deep link, for example `/sign-in?as=st
 | Route | Screen | Requirement demonstrated |
 | --- | --- | --- |
 | `/admin` | Dashboard: campus totals, per-garage availability, alerts, and a recent activity feed that includes student reservations. | Admin overview, System US01 |
-| `/admin/lookup` | Permit check: enter a license plate (try `8ABC123`, paid, or `7XYZ889`, unpaid) to see permit status, owner, vehicle, reservation, sightings, and violations, and issue a citation. | Admin US01 |
+| `/admin/lookup` | Permit check: enter a license plate (try `8ABC123`, paid, or `7XYZ889`, unpaid) to see permit status, owner, vehicle, reservation, sightings, and violations, and issue a citation. Plates that students register in the app (and the permits they buy) are found too. | Admin US01 |
 | `/admin/spots` | Spot map with Hold mode, the holds list (including pre-assigned spots), active and upcoming reservations, and the reservation rules that drive the student limits. | Admin US03, reservation rules |
 | `/admin/cameras` | Camera list and health, a live view with green and red detection boxes, the detection log, and the camera, vision, database, app pipeline. | System US01 (camera and computer-vision layers) |
-| `/admin/reports` | Daily report: totals, hourly chart, per-garage table, violations, and a demo PDF export. | Admin US02 |
+| `/admin/reports` | Daily report: totals, hourly chart, per-garage table, violations, and PDF export (browser print dialog on web, share sheet on iOS/Android). | Admin US02 |
 
 ## Other
 
