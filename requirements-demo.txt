@@ -1,0 +1,2 @@
+# Extra dependency used to generate the administrator PDF report.
+reportlab
