@@ -1,0 +1,28 @@
+# Python virtual environments
+.venv/
+venv/
+venv311/
+venv311_backup/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated local data
+/database/
+parking_lot/
+*.db
+
+# JavaScript dependencies
+mobile/node_modules/
+
+# Local files
+/README.md
+README.local*
+.env
+mobile/.env
+
+.gitignore.backup
+mobile/.expo/
+expo-env.d.ts

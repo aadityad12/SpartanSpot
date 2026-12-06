@@ -1,0 +1,11 @@
+parking_lot/
+/database/
+venv311/
+venv311_backup/
+.venv/
+node_modules/
+mobile/node_modules/
+README.local.md
+__pycache__/
+*.pyc
+/README.md
