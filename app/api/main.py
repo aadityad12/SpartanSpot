@@ -5,11 +5,8 @@ from fastapi import FastAPI, Response
 from app.parking.status_store import mobile_feed
 
 from app.api.auth_routes import router as auth_router
-<<<<<<< HEAD
 from app.api.admin_routes import router as admin_router
 from app.api.reservation_routes import router as reservation_router
-=======
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,11 +17,8 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
-<<<<<<< HEAD
 app.include_router(admin_router)
 app.include_router(reservation_router)
-=======
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
 app.add_middleware(
     CORSMiddleware,

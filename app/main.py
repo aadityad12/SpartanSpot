@@ -191,10 +191,7 @@ def main():
                 publish_status(
                     tracker=tracker,
                     reserved_spot_ids=reserved_spot_ids,
-<<<<<<< HEAD
                     database=database,
-=======
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
                 )
 
                 last_detection_at = now
@@ -246,8 +243,4 @@ def main():
 
 
 if __name__ == "__main__":
-<<<<<<< HEAD
     main()
-=======
-    main()
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4

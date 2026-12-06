@@ -1,14 +1,7 @@
-<<<<<<< HEAD
 """Simple SJSU authentication endpoints for the classroom demo."""
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
-=======
-"""Authentication endpoints for account registration and verification."""
-
-from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, EmailStr
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
 from app.accounts.auth_service import (
     login as authenticate_login,
@@ -30,19 +23,13 @@ class SignupRequest(BaseModel):
 
     first_name: str
     last_name: str
-<<<<<<< HEAD
     email: str
     password: str
     license_plate: str
-=======
-    email: EmailStr
-    password: str
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
 class LoginRequest(BaseModel):
     """Data submitted by a customer logging in."""
 
-<<<<<<< HEAD
     email: str
     password: str
 
@@ -82,15 +69,6 @@ def signup(request: SignupRequest):
     plate = "".join(request.license_plate.upper().split())
     if not plate:
         raise HTTPException(status_code=400, detail="License plate is required.")
-=======
-    email: EmailStr
-    password: str
-
-
-@router.post("/signup")
-def signup(request: SignupRequest):
-    """Create an account and send an email-verification link."""
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
     database = ParkingDatabase(DATABASE_PATH)
 
@@ -99,7 +77,6 @@ def signup(request: SignupRequest):
             database=database,
             first_name=request.first_name,
             last_name=request.last_name,
-<<<<<<< HEAD
             email=email,
             password=request.password,
         )
@@ -113,18 +90,6 @@ def signup(request: SignupRequest):
             "message": "Account created successfully.",
             "customer_id": customer_id,
             "license_plate": plate,
-=======
-            email=str(request.email),
-            password=request.password,
-        )
-
-        return {
-            "message": (
-                "Account created. "
-                "Check your email to verify your account."
-            ),
-            "customer_id": customer_id,
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
         }
 
     except ValueError as error:
@@ -133,18 +98,6 @@ def signup(request: SignupRequest):
             detail=str(error),
         ) from error
 
-<<<<<<< HEAD
-=======
-    except RuntimeError as error:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "Account was created, but the verification email "
-                f"could not be sent: {error}"
-            ),
-        ) from error
-
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     finally:
         database.close()
 
@@ -181,16 +134,11 @@ def verify_email(
 
 @router.post("/login")
 def login(request: LoginRequest):
-<<<<<<< HEAD
     """Check a customer's email and password against SQLite."""
-=======
-    """Check a verified customer's email and password."""
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
     database = ParkingDatabase(DATABASE_PATH)
 
     try:
-<<<<<<< HEAD
         email = request.email.strip().lower()
         # Seed predictable accounts for the live classroom demonstration. They
         # are still stored and checked by SQLite after the first login.
@@ -216,11 +164,6 @@ def login(request: LoginRequest):
         account = authenticate_login(
             database=database,
             email=email,
-=======
-        account = authenticate_login(
-            database=database,
-            email=str(request.email),
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
             password=request.password,
         )
 
@@ -233,7 +176,6 @@ def login(request: LoginRequest):
                 ),
             )
 
-<<<<<<< HEAD
         return {
             "message": "Login successful.",
             "customer": _customer_payload(database, account),
@@ -241,20 +183,3 @@ def login(request: LoginRequest):
 
     finally:
         database.close()
-=======
-        # Return only safe account information.
-        # Never return password_hash to the client.
-        return {
-            "message": "Login successful.",
-            "customer": {
-                "customer_id": account["customer_id"],
-                "first_name": account["first_name"],
-                "last_name": account["last_name"],
-                "email": account["email"],
-                "role": account["role"],
-            },
-        }
-
-    finally:
-        database.close()
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
