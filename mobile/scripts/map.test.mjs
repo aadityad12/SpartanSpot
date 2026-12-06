@@ -64,12 +64,8 @@ const liveLot = { id: 'camera-lot', name: 'Camera lot', subtitle: '', available:
 async function parseLocation(location, include = true) {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, json: async () => ({ mode: 'live', updatedAt: null,
-<<<<<<< HEAD
     lots: [{ ...liveLot, ...(include ? { location } : {}) }],
     spaces: [{ spot_id: 'A1', status: 'available' }] }) });
-=======
-    lots: [{ ...liveLot, ...(include ? { location } : {}) }] }) });
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   try { return await fetchParkingFeed('http://localhost'); }
   finally { globalThis.fetch = originalFetch; }
 }

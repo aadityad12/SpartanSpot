@@ -87,15 +87,9 @@ export default function ReserveScreen() {
     else setStep(step - 1);
   };
 
-<<<<<<< HEAD
   const confirm = async () => {
     if (!spot || !window || !vehicle) return;
     const result = await createReservation({
-=======
-  const confirm = () => {
-    if (!spot || !window || !vehicle) return;
-    const result = createReservation({
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
       garageId: garage.id,
       spotId: spot.id,
       start: window.start.toISOString(),

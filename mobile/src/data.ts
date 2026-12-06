@@ -23,7 +23,6 @@ export type ParkingFeed = {
   mode: 'demo' | 'live';
   updatedAt: string | null;
   lots: ParkingLot[];
-<<<<<<< HEAD
   // Individual spaces are included by the real camera feed for the demo lot.
   spaces?: LiveSpace[];
 };
@@ -42,14 +41,6 @@ const demoLots: ParkingLot[] = garages.map(garage => {
   const point = location
     ? projectCoordinate(location, location.area)
     : { x: 0.65, y: 0.45 };
-=======
-};
-
-// Derived from the shared garage data so Find-tab counts always match garage details.
-const demoLots: ParkingLot[] = garages.map(garage => {
-  const summary = garageSummary(garage.id);
-  const point = projectCoordinate(garage.location, parkingLocations[garage.id].area);
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   return {
     id: garage.id,
     name: garage.name,
@@ -57,21 +48,13 @@ const demoLots: ParkingLot[] = garages.map(garage => {
     available: summary.available,
     total: summary.total,
     unknown: 0,
-<<<<<<< HEAD
     walkMinutes: location ? garage.walkMinutes : null,
-=======
-    walkMinutes: garage.walkMinutes,
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     permit: garage.permits.join(' & '),
     tags: garage.amenities,
     mapX: point.x * 100,
     mapY: point.y * 100,
     destination: `${garage.name}, ${garage.address}, San Jose, CA`,
-<<<<<<< HEAD
     location,
-=======
-    location: garage.location,
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     updatedAt: null,
   };
 });
@@ -80,13 +63,10 @@ export const demoFeed: ParkingFeed = {
   mode: 'demo',
   updatedAt: null,
   lots: demoLots,
-<<<<<<< HEAD
   spaces: [1, 2, 3, 4].map(number => ({
     spot_id: `A${number}`,
     status: 'available' as const,
   })),
-=======
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 };
 
 function isLot(value: unknown): value is ParkingLot {
@@ -116,14 +96,10 @@ export async function fetchParkingFeed(baseUrl: string): Promise<ParkingFeed> {
     const feed = await response.json();
     if (feed.mode !== 'live' || !Array.isArray(feed.lots) || !feed.lots.every(isLot)
       || !(feed.updatedAt === null || (typeof feed.updatedAt === 'string' && Number.isFinite(Date.parse(feed.updatedAt))))
-<<<<<<< HEAD
       || new Set(feed.lots.map((lot: ParkingLot) => lot.id)).size !== feed.lots.length
       || !Array.isArray(feed.spaces)
       || !feed.spaces.every((space: LiveSpace) => typeof space.spot_id === 'string'
         && ['available', 'occupied', 'reserved', 'disconnected'].includes(space.status))) {
-=======
-      || new Set(feed.lots.map((lot: ParkingLot) => lot.id)).size !== feed.lots.length) {
->>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
       throw new Error('The parking server returned an invalid response.');
     }
     return feed;
