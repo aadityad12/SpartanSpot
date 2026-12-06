@@ -51,6 +51,7 @@ function levelOccupancy(config: GarageConfig, level: number): number {
 
 const configs: GarageConfig[] = [
   {
+<<<<<<< HEAD
     id: 'camera_1',
     name: 'SpartanSpot Demo Lot',
     shortName: 'Demo Lot',
@@ -66,6 +67,8 @@ const configs: GarageConfig[] = [
     occupancy: 0,
   },
   {
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     id: 'north',
     name: 'North Garage',
     shortName: 'North',
@@ -129,11 +132,16 @@ const configs: GarageConfig[] = [
 
 export const garages: Garage[] = configs.map(({ occupancy: _occupancy, ...garage }) => ({
   ...garage,
+<<<<<<< HEAD
   // The camera demo is a tabletop/final-demo area, not a real campus pin.
   // The fallback keeps the shared Garage type simple; the live detail screen
   // does not use this sample coordinate.
   location: parkingLocations[garage.id] ?? parkingLocations.north,
   walkMinutes: estimatedWalkMinutes(parkingLocations[garage.id] ?? parkingLocations.north),
+=======
+  location: parkingLocations[garage.id],
+  walkMinutes: estimatedWalkMinutes(parkingLocations[garage.id]),
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 }));
 
 export function getGarage(id: string): Garage | undefined {

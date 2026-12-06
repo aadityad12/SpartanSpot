@@ -31,9 +31,12 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<Mode>('signin');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+<<<<<<< HEAD
   const [password, setPassword] = useState('');
   const [plate, setPlate] = useState('');
   const [submitting, setSubmitting] = useState(false);
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   const [error, setError] = useState<string | null>(null);
 
   // Demo deep link: ?as=student|admin signs in, then jumps to `next` (same-app paths only).
@@ -54,12 +57,17 @@ export default function SignInScreen() {
     setError(null);
   };
 
+<<<<<<< HEAD
   const submit = async () => {
     setSubmitting(true);
     const result = mode === 'signin'
       ? await signIn(email, password)
       : await signUp(name, email, password, plate);
     setSubmitting(false);
+=======
+  const submit = () => {
+    const result = mode === 'signin' ? signIn(email) : signUp(name, email);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     if (!result.ok) {
       setError(result.reason);
       return;
@@ -67,8 +75,12 @@ export default function SignInScreen() {
     router.replace(home[result.role]);
   };
 
+<<<<<<< HEAD
   const canSubmit = accountsReady && !submitting && email.trim().length > 0
     && password.length >= 6 && (mode === 'signin' || (name.trim().length > 0 && plate.trim().length > 0));
+=======
+  const canSubmit = accountsReady && email.trim().length > 0 && (mode === 'signin' || name.trim().length > 0);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
   return (
     <Screen edges={['top', 'bottom']}>
@@ -102,6 +114,7 @@ export default function SignInScreen() {
           </View>
         ) : null}
 
+<<<<<<< HEAD
         {mode === 'signup' ? (
           <View style={styles.field}>
             <Text style={styles.label}>LICENSE PLATE</Text>
@@ -119,6 +132,8 @@ export default function SignInScreen() {
           </View>
         ) : null}
 
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
         <View style={styles.field}>
           <Text style={styles.label}>SJSU EMAIL</Text>
           <TextInput
@@ -138,6 +153,7 @@ export default function SignInScreen() {
           />
         </View>
 
+<<<<<<< HEAD
         <View style={styles.field}>
           <Text style={styles.label}>PASSWORD</Text>
           <TextInput
@@ -155,6 +171,8 @@ export default function SignInScreen() {
           />
         </View>
 
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
         {error ? (
           <View accessibilityLiveRegion="polite" style={styles.error}>
             <Icon name="alert-circle" size={16} color={colors.red} />
@@ -163,7 +181,11 @@ export default function SignInScreen() {
         ) : null}
 
         <Button
+<<<<<<< HEAD
           title={submitting ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
+=======
+          title={mode === 'signin' ? 'Sign in' : 'Create account'}
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
           icon="arrow-right"
           onPress={submit}
           disabled={!canSubmit}
@@ -173,6 +195,7 @@ export default function SignInScreen() {
       <View style={styles.hints}>
         <Text style={styles.hint}>Only @sjsu.edu email addresses can sign in.</Text>
         <Text style={styles.hint}>
+<<<<<<< HEAD
           Demo student: <Text style={styles.hintStrong}>{sampleStudent.email}</Text> / <Text style={styles.hintStrong}>password123</Text>
         </Text>
         <Text style={styles.hint}>
@@ -181,6 +204,16 @@ export default function SignInScreen() {
       </View>
 
       <Text style={styles.footer}>Accounts, passwords, and vehicles are checked by the parking database.</Text>
+=======
+          Sample student: <Text style={styles.hintStrong}>{sampleStudent.email}</Text>
+        </Text>
+        <Text style={styles.hint}>
+          Parking Services: <Text style={styles.hintStrong}>{ADMIN_EMAIL}</Text>
+        </Text>
+      </View>
+
+      <Text style={styles.footer}>Prototype · accounts are saved on this device only</Text>
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     </Screen>
   );
 }

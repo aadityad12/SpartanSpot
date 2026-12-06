@@ -50,12 +50,20 @@ export default function ReservationDetailsScreen() {
   const countdown = countdownText(reservation, now);
   const cancellable = status === 'active' || status === 'upcoming';
 
+<<<<<<< HEAD
   const cancel = async () => {
+=======
+  const cancel = () => {
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     if (!confirming) {
       setConfirming(true);
       return;
     }
+<<<<<<< HEAD
     await cancelReservation(reservation.id);
+=======
+    cancelReservation(reservation.id);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     setConfirming(false);
   };
 

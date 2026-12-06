@@ -4,6 +4,7 @@ import { getSpot, type Spot, type SpotStatus } from './mock/garages';
 import { admin, student as sampleStudent, type AdminProfile, type StudentProfile, type Vehicle } from './mock/people';
 import { initialPermit, paymentHistory, plans, type Payment, type Permit, type Plan } from './mock/permits';
 import { defaultRules, seedReservations, type Reservation, type Rules } from './mock/reservations';
+<<<<<<< HEAD
 import { cancelReservation as cancelRemote, createReservation as createRemote, listReservations, login as loginRemote, signup as signupRemote, type ServerCustomer } from './api';
 import { useParking } from './store';
 
@@ -13,6 +14,13 @@ export type Role = 'student' | 'admin';
 export type Account = {
   customerId?: number;
   vehicleId?: number;
+=======
+
+export type Role = 'student' | 'admin';
+// Course-project sign-in: an @sjsu.edu email is the whole identity. No password, no verification.
+// Accounts are kept on this device only (AsyncStorage).
+export type Account = {
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   email: string;
   name: string;
   sjsuId: string;
@@ -29,8 +37,13 @@ export type Demo = {
   role: Role | null;
   accountsReady: boolean;
   accounts: Account[];
+<<<<<<< HEAD
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (name: string, email: string, password: string, plate: string) => Promise<AuthResult>;
+=======
+  signIn: (email: string) => AuthResult;
+  signUp: (name: string, email: string) => AuthResult;
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   // Demo deep links (`/sign-in?as=student|admin`) sign in as the sample student or the admin.
   signInAs: (role: Role) => void;
   signOut: () => void;
@@ -45,8 +58,13 @@ export type Demo = {
     end: string;
     plate: string;
     fee: number;
+<<<<<<< HEAD
   }) => Promise<CreateResult>;
   cancelReservation: (id: string) => Promise<void>;
+=======
+  }) => CreateResult;
+  cancelReservation: (id: string) => void;
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   usage: (date: Date) => { today: number; month: number };
 
   rules: Rules;
@@ -89,6 +107,7 @@ export function isSjsuEmail(email: string) {
   return /^[^\s@]+@sjsu\.edu$/.test(normalizeEmail(email));
 }
 
+<<<<<<< HEAD
 function splitName(name: string) {
   const parts = name.trim().replace(/\s+/g, ' ').split(' ');
   return { firstName: parts[0] ?? '', lastName: parts.slice(1).join(' ') || 'Student' };
@@ -116,6 +135,8 @@ function accountFromCustomer(customer: ServerCustomer, previous?: Account): Acco
   };
 }
 
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 function initialsOf(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '?').slice(0, 2);
@@ -177,6 +198,7 @@ function permitEnd(planId: Plan['id'], from: Date) {
   return end;
 }
 
+<<<<<<< HEAD
 function localSpotId(spotId: string) {
   return /^[A1-A4]$/.test(spotId) ? `camera_1-1-${spotId}` : spotId;
 }
@@ -202,6 +224,9 @@ function serverReservationToLocal(row: Record<string, unknown>, holder: string):
 
 export function DemoProvider({ children }: { children: ReactNode }) {
   const { apiUrl } = useParking();
+=======
+export function DemoProvider({ children }: { children: ReactNode }) {
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   const [role, setRole] = useState<Role | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([sampleAccount]);
   const [accountsReady, setAccountsReady] = useState(false);
@@ -236,6 +261,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     setAccounts(list => list.map(item => (item.email === (currentEmail ?? sampleAccount.email) ? change(item) : item)));
   }, [currentEmail]);
 
+<<<<<<< HEAD
   const syncReservations = useCallback(async (customerId: number, holder: string) => {
     try {
       const result = await listReservations(apiUrl, customerId);
@@ -288,6 +314,38 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       return { ok: false, reason: error instanceof Error ? error.message : 'Could not create account.' };
     }
   }, [apiUrl, syncReservations]);
+=======
+  const signIn = useCallback((input: string): AuthResult => {
+    const email = normalizeEmail(input);
+    if (!isSjsuEmail(email)) return { ok: false, reason: 'Use your @sjsu.edu email address.' };
+    if (email === ADMIN_EMAIL) {
+      setCurrentEmail(null);
+      setRole('admin');
+      return { ok: true, role: 'admin' };
+    }
+    if (!accounts.some(item => item.email === email)) {
+      return { ok: false, reason: 'No account uses that email yet. Sign up first.' };
+    }
+    setCurrentEmail(email);
+    setRole('student');
+    return { ok: true, role: 'student' };
+  }, [accounts]);
+
+  const signUp = useCallback((nameInput: string, input: string): AuthResult => {
+    const name = nameInput.trim().replace(/\s+/g, ' ');
+    const email = normalizeEmail(input);
+    if (!name) return { ok: false, reason: 'Enter your name.' };
+    if (!isSjsuEmail(email)) return { ok: false, reason: 'Use your @sjsu.edu email address.' };
+    if (email === ADMIN_EMAIL) return { ok: false, reason: 'That address is reserved for Parking Services. Sign in instead.' };
+    if (accounts.some(item => item.email === email)) {
+      return { ok: false, reason: 'An account already uses that email. Sign in instead.' };
+    }
+    setAccounts(list => [...list, { email, name, sjsuId: '', major: '', vehicles: [], permit: null, payments: [] }]);
+    setCurrentEmail(email);
+    setRole('student');
+    return { ok: true, role: 'student' };
+  }, [accounts]);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
   const signInAs = useCallback((next: Role) => {
     setCurrentEmail(next === 'student' ? sampleAccount.email : null);
@@ -312,7 +370,11 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     return held ? 'reserved' : spot.status;
   }, [adminHolds, reservations]);
 
+<<<<<<< HEAD
   const createReservation = useCallback<Demo['createReservation']>(async input => {
+=======
+  const createReservation = useCallback<Demo['createReservation']>(input => {
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     const spot = getSpot(input.spotId);
     if (!spot) return { ok: false, reason: 'That spot could not be found.' };
     const start = new Date(input.start);
@@ -351,6 +413,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     }
     if (!(hours > 0)) return { ok: false, reason: 'The end time must be after the start time.' };
 
+<<<<<<< HEAD
     if (!account.customerId || !account.vehicleId) {
       return { ok: false, reason: 'Sign in again so the database can identify your vehicle.' };
     }
@@ -380,6 +443,29 @@ export function DemoProvider({ children }: { children: ReactNode }) {
     }
     setReservations(current => current.map(item => (item.id === id ? { ...item, status: 'cancelled' } : item)));
   }, [account.customerId, apiUrl, reservations]);
+=======
+    const now = Date.now();
+    const reservation: Reservation = {
+      id: `res-${now.toString(36)}-${Math.floor(Math.random() * 1296).toString(36)}`,
+      code: randomCode('SPT', 4),
+      garageId: input.garageId,
+      spotId: input.spotId,
+      plate: input.plate,
+      holder: student.name,
+      start: input.start,
+      end: input.end,
+      status: start.getTime() <= now ? 'active' : 'upcoming',
+      fee: input.fee,
+      createdAt: new Date(now).toISOString(),
+    };
+    setReservations(current => [reservation, ...current]);
+    return { ok: true, reservation };
+  }, [reservations, rules, spotStatus, usage, student.name]);
+
+  const cancelReservation = useCallback((id: string) => {
+    setReservations(current => current.map(item => (item.id === id ? { ...item, status: 'cancelled' } : item)));
+  }, []);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
   const setAdminHold = useCallback((spotId: string, reason: string | null) => {
     setAdminHolds(current => {

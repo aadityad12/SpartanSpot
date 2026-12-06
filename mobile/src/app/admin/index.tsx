@@ -2,7 +2,10 @@ import { useWindowDimensions, View, StyleSheet } from 'react-native';
 import { ActivityFeed } from '../../components/admin/dashboard/ActivityFeed';
 import { AlertsCard } from '../../components/admin/dashboard/AlertsCard';
 import { GarageList } from '../../components/admin/dashboard/GarageList';
+<<<<<<< HEAD
 import { LiveDemoStatus } from '../../components/admin/dashboard/LiveDemoStatus';
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 import { KpiRow } from '../../components/admin/dashboard/KpiRow';
 import { OccupancyCard } from '../../components/admin/dashboard/OccupancyCard';
 import { QuickActions } from '../../components/admin/dashboard/QuickActions';
@@ -32,7 +35,10 @@ export default function AdminDashboardScreen() {
   const left = (
     <>
       <GarageList stats={stats} />
+<<<<<<< HEAD
       <LiveDemoStatus />
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
       <OccupancyCard currentPercent={campus.percent} />
     </>
   );

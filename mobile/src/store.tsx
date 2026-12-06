@@ -71,11 +71,15 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
     try {
       const result = await fetchParkingFeed(preferences.apiUrl);
       if (currentRequest !== requestId.current) return;
+<<<<<<< HEAD
       // Keep the four sample garages visible while adding the live camera lot
       // as the fifth location. This makes the live feed additive instead of
       // replacing the rest of the mobile demonstration.
       const sampleLots = demoFeed.lots.filter(lot => lot.id !== 'camera_1');
       setFeed({ ...result, lots: [...sampleLots, ...result.lots] });
+=======
+      setFeed(result);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
       setNow(Date.now());
       setConnected(true);
       setError(null);
@@ -83,9 +87,12 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
       if (currentRequest !== requestId.current) return;
       setConnected(false);
       setError(reason instanceof Error ? reason.message : 'Could not reach the parking server.');
+<<<<<<< HEAD
       // The Demo Garage remains usable for reservations even when the camera
       // server is temporarily offline. A later refresh replaces it with live data.
       setFeed(demoFeed);
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     } finally {
       if (currentRequest === requestId.current) setLoading(false);
     }
@@ -93,7 +100,11 @@ export function ParkingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const initialRefresh = setTimeout(() => {
+<<<<<<< HEAD
       setFeed(demoFeed);
+=======
+      setFeed(preferences.apiUrl ? { mode: 'live', updatedAt: null, lots: [] } : demoFeed);
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
       setConnected(false);
       void refresh();
     }, 0);

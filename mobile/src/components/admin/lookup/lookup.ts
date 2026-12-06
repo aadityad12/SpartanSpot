@@ -1,7 +1,10 @@
 import type { Account } from '../../../demo';
 import { plans } from '../../../mock/permits';
 import { findPlate, type PlateRecord } from '../../../mock/plates';
+<<<<<<< HEAD
 import { lookupPlate as lookupPlateApi } from '../../../api';
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
 function normalize(plate: string): string {
   return plate.replace(/[^a-z0-9]/gi, '').toUpperCase();
@@ -46,6 +49,7 @@ export function lookupPlate(query: string, accounts: Account[]): PlateRecord | u
     violations: sample?.violations ?? [],
   };
 }
+<<<<<<< HEAD
 
 /** Convert the real SQLite lookup response into the existing admin screen shape. */
 export async function lookupPlateInDatabase(apiUrl: string, query: string): Promise<PlateRecord | undefined> {
@@ -74,3 +78,5 @@ export async function lookupPlateInDatabase(apiUrl: string, query: string): Prom
     violations: [],
   };
 }
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4

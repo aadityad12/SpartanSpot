@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 venv311/
 venv311_backup/
 __pycache__/
@@ -7,3 +8,34 @@ README.local.md
 
 database/
 parking_lot/
+=======
+.venv/
+.venv3.11/
+.git_backup/
+__pycache__/
+ml/
+
+*.pyc
+
+*.mp4
+*.MP4
+*.jpg
+*.jpeg
+*.png
+!mobile/assets/*.png
+*.heic
+*.zip
+
+database/*.db
+results/
+runs/
+
+.env
+# Local-only reference material and assistant tooling (never commit)
+*.pdf
+*.pptx
+Cmpe131_group*/
+.claude/
+CLAUDE.md
+AGENTS.md
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4

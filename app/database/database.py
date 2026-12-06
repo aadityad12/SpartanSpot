@@ -31,8 +31,13 @@ def normalize_plate(plate_text: str) -> str:
 
 def hash_password(password: str) -> str:
     """Create a salted PBKDF2 password hash for database storage."""
+<<<<<<< HEAD
     if len(password) < 6:
         raise ValueError("Password must contain at least 6 characters.")
+=======
+    if len(password) < 8:
+        raise ValueError("Password must contain at least 8 characters.")
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
     salt = secrets.token_bytes(16)
     digest = hashlib.pbkdf2_hmac(
@@ -170,6 +175,7 @@ class ParkingDatabase:
                 disconnected_spaces INTEGER NOT NULL,
                 occupancy_percent REAL NOT NULL
             );
+<<<<<<< HEAD
 
             CREATE TABLE IF NOT EXISTS parking_spots (
                 spot_id TEXT PRIMARY KEY,
@@ -177,6 +183,8 @@ class ParkingDatabase:
                 status TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
             """
         )
 
@@ -218,11 +226,15 @@ class ParkingDatabase:
         password: str,
         role: str = "user",
     ) -> int:
+<<<<<<< HEAD
         """Create an immediately active demo account and return its ID.
 
         Signup is limited to SJSU addresses by the API route. The demo does
         not require an email-link verification step.
         """
+=======
+        """Create an unverified account and return its customer ID."""
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
         email = normalize_email(email)
         role = role.strip().lower()
         if role not in {"user", "admin"}:
@@ -236,7 +248,11 @@ class ParkingDatabase:
                 first_name, last_name, email, password_hash,
                 email_verified, role, created_at
             )
+<<<<<<< HEAD
             VALUES (?, ?, ?, ?, 1, ?, ?)
+=======
+            VALUES (?, ?, ?, ?, 0, ?, ?)
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
             """,
             (
                 first_name.strip(),
@@ -710,6 +726,7 @@ class ParkingDatabase:
         )
         self.connection.commit()
 
+<<<<<<< HEAD
     def update_current_spots(self, camera_id: str, spaces: list[dict]) -> None:
         """Persist the latest status of every known physical parking space."""
         now = self.now_text()
@@ -793,6 +810,8 @@ class ParkingDatabase:
             "events": [dict(row) for row in events],
         }
 
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     def close(self):
         """Close the SQLite connection."""
         self.connection.close()

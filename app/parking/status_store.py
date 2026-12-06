@@ -27,8 +27,11 @@ STATUS_FILE = (
 # If the camera stops publishing, its last status becomes untrustworthy.
 # A slow synchronous plate API request may also trigger this timeout.
 STATUS_TIMEOUT_SECONDS = 10.0
+<<<<<<< HEAD
 STATUS_REPLACE_ATTEMPTS = 12
 STATUS_REPLACE_DELAY_SECONDS = 0.05
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
 
 def disconnected_status():
@@ -50,7 +53,10 @@ def disconnected_status():
 def publish_status(
     tracker,
     reserved_spot_ids,
+<<<<<<< HEAD
     database=None,
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 ):
     """Save the current status without including customer or plate data."""
 
@@ -84,11 +90,14 @@ def publish_status(
         "spaces": spaces,
     }
 
+<<<<<<< HEAD
     # The JSON file is a fast cross-process feed, while SQLite keeps the same
     # current status available for reports and administrator queries.
     if database is not None:
         database.update_current_spots(CAMERA_ID, spaces)
 
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     STATUS_FILE.parent.mkdir(
         parents=True,
         exist_ok=True,
@@ -115,6 +124,7 @@ def publish_status(
                 temporary_file,
             )
 
+<<<<<<< HEAD
         # Windows can briefly deny replacement while the API is reading the
         # previous JSON file or while antivirus software scans it. Retry the
         # atomic replacement instead of crashing the camera process.
@@ -134,6 +144,12 @@ def publish_status(
                 "Warning: could not update live_status.json; "
                 f"the previous status was kept. Details: {last_error}"
             )
+=======
+        os.replace(
+            temporary_path,
+            STATUS_FILE,
+        )
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 
     finally:
         if temporary_path is not None:
@@ -228,8 +244,13 @@ def mobile_feed():
         "updatedAt": updated_at_iso,
         "lots": [{
             "id": payload["camera_id"],
+<<<<<<< HEAD
             "name": "SpartanSpot Demo Lot",
             "subtitle": "LIVE CAMERA DEMO · Four monitored spaces",
+=======
+            "name": "Camera-monitored lot",
+            "subtitle": "Live camera detections · Counts are estimates",
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
             "available": counts["available"],
             "total": len(payload["spaces"]),
             "unknown": counts["disconnected"],
@@ -242,7 +263,10 @@ def mobile_feed():
             "location": None,
             "updatedAt": updated_at_iso,
         }],
+<<<<<<< HEAD
         # The normal Find screen uses the aggregate lot above. The dedicated
         # demo screen uses these individual A1-A4 values.
         "spaces": payload["spaces"],
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
     }

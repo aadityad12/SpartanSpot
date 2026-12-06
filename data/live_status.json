@@ -1,1 +1,5 @@
+<<<<<<< HEAD
 {"camera_id": "camera_1", "updated_at": 1796532248.2407627, "spaces": [{"spot_id": "A1", "status": "occupied"}, {"spot_id": "A2", "status": "occupied"}, {"spot_id": "A3", "status": "available"}, {"spot_id": "A4", "status": "occupied"}]}
+=======
+{"camera_id": "camera_1", "updated_at": 1793924900.849741, "spaces": [{"spot_id": "A1", "status": "occupied"}, {"spot_id": "A2", "status": "occupied"}, {"spot_id": "A3", "status": "occupied"}, {"spot_id": "A4", "status": "occupied"}]}
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4

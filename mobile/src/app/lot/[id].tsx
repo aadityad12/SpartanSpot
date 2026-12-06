@@ -2,7 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AboutGarage } from '../../components/garage/AboutGarage';
+<<<<<<< HEAD
 import { LiveDemoLot } from '../../components/garage/LiveDemoLot';
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
 import { GarageHeader } from '../../components/garage/GarageHeader';
 import { GarageTotals } from '../../components/garage/GarageTotals';
 import { LevelBreakdown } from '../../components/garage/LevelBreakdown';
@@ -52,12 +55,15 @@ export default function LotScreen() {
     );
   }
 
+<<<<<<< HEAD
   // Only this lot is backed by the real camera API. Keep the other teammate
   // sample garages on their original interactive sample screen.
   if (garage.id === 'camera_1') {
     return <LiveDemoLot onBack={close} />;
   }
 
+=======
+>>>>>>> ac3e2ba347a623e308998add9ceed70bdf7d09e4
   const selectLevel = (next: number) => {
     setPickedLevel(next);
     setSelectedSpot(null);
