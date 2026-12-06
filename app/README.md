@@ -1,52 +1,82 @@
 # SpartanSpot
 
-SpartanSpot is a Python parking-monitoring prototype. A webcam and a trained
-YOLO model monitor four spaces: A1, A2, A3, and A4. Plate Recognizer reads
-license plates, and SQLite stores accounts, permits, reservations, parking
-events, and occupancy summaries.
+SpartanSpot is a smart-parking project for SJSU CMPE 131. It helps students
+view parking availability, register vehicles, make reservations, and verify
+that a detected license plate has an active paid permit. Parking Services can
+monitor camera status and review parking activity.
 
-This README describes the modular project layout developed in our current
-refactor. Older copies with files directly under `app/` need their imports
-and test commands adjusted to match.
+The repository contains two connected parts:
 
-## Camera workflow
+- `mobile/`: an Expo / React Native concept application for iOS, Android, and
+  web. Most screens currently use sample data while the backend integration is
+  being completed.
+- `app/`: the Python camera, computer-vision, database, authentication, and
+  API code.
 
-1. Observe the lot for at least five seconds to learn four space locations.
-2. Assign fixed IDs from left to right. Keep the camera stationary afterward.
-3. Confirm available/occupied status changes over one second.
-4. Mark a space `DISCONNECTED` after five seconds without a matching detection.
-5. After ten seconds of confirmed continuous occupancy, attempt plate reading.
-6. Send the detected plate crop to Plate Recognizer and save the full space
-   image locally. No plate box means no API request for that attempt.
-7. Allow three attempts, with three seconds between attempts. After the last
-   failure, save the space image under `UNREADABLE` for manual review.
-8. Save aggregate occupancy statistics every 60 seconds while calibrated.
+## System overview
 
-An empty reserved space displays `RESERVED`. A readable plate needs an active
-paid permit; if the space has a reservation, the plate must also match its
-assigned vehicle. Readable results are classified as `VALID` or `INVALID`.
+```text
+Camera
+  -> YOLO detector
+  -> fixed parking-space tracker
+  -> plate crop and Plate Recognizer
+  -> SQLite database and live status file
+  -> backend API
+  -> mobile app
+```
+
+The current camera configuration supports four fixed spaces: A1, A2, A3, and
+A4. A future version can add additional cameras.
+
+## Current camera behavior
+
+1. The camera observes the lot during a five-second calibration period.
+2. The tracker assigns permanent space IDs from left to right.
+3. Space status must remain stable for one second before changing.
+4. A space missing from detection for five seconds becomes `DISCONNECTED`.
+5. After ten seconds of continuous occupancy, plate processing begins.
+6. The small plate crop is sent to Plate Recognizer.
+7. The full parking-space crop is saved locally.
+8. The system makes up to three plate-reading attempts.
+9. After three failed attempts, the full space image is saved under
+   `UNREADABLE` for manual review.
+10. Occupancy summaries are saved periodically for busy-time analysis.
+
+An empty reserved space displays `RESERVED`. A readable plate is `VALID` only
+when it has an active paid permit and matches the vehicle assigned to a
+reservation when the space is reserved. Otherwise it is `INVALID`.
 
 ## Project layout
 
 | Location | Purpose |
 | --- | --- |
-| `app/main.py` | Coordinate the camera application |
-| `app/config.py` | Paths, timing settings, camera settings, and colors |
-| `app/parking/` | Camera, detector, tracker, display, and parking services |
-| `app/plates/` | Plate API client and image storage |
-| `app/accounts/` | Registration, authentication, and verification email |
-| `app/database/database.py` | SQLite schema and database operations |
-| `tests/` | Practice scripts using temporary databases |
-| `models/` | Trained YOLO weights |
+| `mobile/` | Expo / React Native concept application |
+| `app/main.py` | Main camera application |
+| `app/config.py` | Paths, timing, camera, model, and color settings |
+| `app/parking/camera.py` | Open, read, and release the webcam |
+| `app/parking/detector.py` | Run YOLO and separate detections |
+| `app/parking/tracker.py` | Remember fixed spaces and schedule scans |
+| `app/parking/parking_service.py` | Process status changes and plate scans |
+| `app/parking/occupancy_service.py` | Save occupancy summaries |
+| `app/parking/visualization.py` | Draw status and detection boxes |
+| `app/plates/plate_api.py` | Communicate with Plate Recognizer |
+| `app/plates/plate_storage.py` | Crop and save full space images |
+| `app/accounts/auth_service.py` | Register and authenticate customers |
+| `app/accounts/email_service.py` | Send verification emails |
+| `app/database/database.py` | SQLite schema and operations |
+| `app/api/` | FastAPI backend endpoints |
+| `app/mobile_api.py` | Teammate's mobile parking-feed server |
+| `tests/` | Authentication, vehicle, and reservation tests |
+| `models/` | Trained YOLO model weights |
 | `parking_lot/` | Generated parking-space images |
+| `database/` | SQLite database files |
 
-Include an `__init__.py` file inside `app/` and each Python package folder.
-The database file location is controlled by `DATABASE_PATH` in `app/config.py`.
+Each Python package directory should contain an empty `__init__.py` file.
 
-## Installation on Windows
+## Python setup
 
-Use Python 3.11 for the project environment. Run these commands from the
-project root: the folder containing `app/` and `requirements.txt`.
+Use Python 3.11 on Windows. Run these commands from the project root, which
+contains `app/`, `mobile/`, `models/`, and `requirements.txt`.
 
 ```powershell
 py -3.11 -m venv .venv
@@ -55,80 +85,208 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-If PowerShell blocks activation, use the environment's Python directly:
+The direct Python dependencies are:
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```text
+opencv-python
+ultralytics
+requests
+fastapi
+uvicorn
+email-validator
 ```
 
-Place the combined model at `models/best_combined.pt`, or update `MODEL_PATH`.
-Expected class labels are `available`, `occupied`, and `plate`.
-The detector also accepts `license_plate`.
+## Model setup
 
-## Start the camera application
+Place the trained model at:
 
-Set your Plate Recognizer token locally in the same PowerShell window:
+```text
+models/best_combined.pt
+```
+
+The expected classes are:
+
+```text
+available
+occupied
+plate
+```
+
+The detector also accepts `license_plate` as the plate class name.
+
+Check the model path before starting the camera:
+
+```powershell
+Test-Path .\models\best_combined.pt
+```
+
+Load the model and print its classes:
+
+```powershell
+python -c "from ultralytics import YOLO; from app.config import MODEL_PATH; model=YOLO(str(MODEL_PATH)); print(model.names)"
+```
+
+## Run the camera application
+
+Set the Plate Recognizer token in the same PowerShell window:
 
 ```powershell
 $env:PLATE_API_TOKEN="YOUR_ACTUAL_TOKEN"
 python -m app.main
 ```
 
-Press Q while the camera window is focused to close the application.
-These environment settings last for the current PowerShell session.
+Press `Q` while the camera window is focused to exit.
 
-In `app/config.py`, adjust `CAMERA_INDEX`, `FRAME_WIDTH`, `FRAME_HEIGHT`,
-`SPACE_IDS`, and `EXPECTED_SPACE_COUNT` as needed. The requested resolution
-is 1920 x 1080; the webcam must support it.
+The requested camera resolution is 1920 x 1080. The actual resolution depends
+on the webcam. Change `CAMERA_INDEX`, `FRAME_WIDTH`, `FRAME_HEIGHT`,
+`EXPECTED_SPACE_COUNT`, and `SPACE_IDS` in `app/config.py` when needed.
 
-Plate reading uploads the plate crop to an external service. API access
-requires a Plate Recognizer account and available request allowance.
-Tesseract is not required by this version.
+## Saved parking images
 
-## Saved images and database
-
-Example image paths:
+The small plate crop is sent to Plate Recognizer. The full parking-space crop
+is saved locally in a structure such as:
 
 ```text
-parking_lot/camera_1/A1/VALID/5CMP686/5CMP686.jpg
-parking_lot/camera_1/A1/INVALID/7ABC123/7ABC123.jpg
-parking_lot/camera_1/A1/UNREADABLE/A1_20261104_120000.jpg
+parking_lot/
+└── camera_1/
+    └── A1/
+        ├── VALID/
+        │   └── 5CMP686/
+        │       └── 5CMP686.jpg
+        ├── INVALID/
+        │   └── 7ABC123/
+        │       └── 7ABC123.jpg
+        └── UNREADABLE/
+            └── A1_20261105_120000.jpg
 ```
 
-The files contain the full parking-space crop. The recognized plate is used
-in the folder/file name. With the current storage function, another saved
-image for the same plate, spot, and category replaces the earlier image.
+## Accounts and email verification
 
-SQLite tables are created automatically. A newly created database has no
-customer, vehicle, permit, or reservation records. The camera application
-does not create paid permits; those must be added separately.
+Users register with their first name, last name, email, and password. Email is
+the login identity. Passwords are stored as salted hashes, never as plain
+text. Users must verify their email before logging in.
 
-## Accounts and verification email
+One customer can register multiple vehicles. A customer has a default limit of
+eight reservations per calendar month. A reservation cancelled before its
+start time does not count toward that limit.
 
-Account modules support email login, password hashing, verification tokens,
-and user/admin roles. A customer can register multiple vehicles. The default
-reservation allowance is eight per calendar month; cancellation before the
-start time releases that reservation's allowance.
-
-To configure the existing STARTTLS email sender, set the following before
-starting a program that sends email:
+The email sender uses Brevo SMTP. Configure it in the same PowerShell window
+used to start the backend:
 
 ```powershell
-$env:SPARTAN_SMTP_HOST="YOUR_SMTP_HOST"
+$env:SPARTAN_SMTP_HOST="smtp-relay.brevo.com"
 $env:SPARTAN_SMTP_PORT="587"
-$env:SPARTAN_SMTP_USERNAME="YOUR_SMTP_USERNAME"
-$env:SPARTAN_SMTP_PASSWORD="YOUR_SMTP_PASSWORD"
-$env:SPARTAN_EMAIL_FROM="YOUR_SENDER_EMAIL"
-$env:SPARTAN_EMAIL_VERIFICATION_URL="http://127.0.0.1:8000/api/auth/verify"
+$env:SPARTAN_SMTP_USERNAME="YOUR_BREVO_SMTP_LOGIN"
+$env:SPARTAN_SMTP_PASSWORD="YOUR_BREVO_SMTP_KEY"
+$env:SPARTAN_EMAIL_FROM="SpartanSpot <your-verified-sender@example.com>"
 ```
 
-The verification URL needs a running web route that calls `verify_account()`.
-The current camera application does not provide that route or a login UI.
-An `.env` file is not loaded automatically by the current configuration.
+Use a Brevo SMTP key, not a Gmail password or ordinary Brevo account
+password. Keep all credentials out of Git commits.
 
-## Practice tests
+## Backend API
 
-After moving the practice scripts into `tests/`, run:
+Start the FastAPI backend from the project root:
+
+```powershell
+python -m uvicorn app.api.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Open the interactive API page at:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+Current account endpoints include:
+
+```text
+POST /api/auth/signup
+GET  /api/auth/verify?token=...
+POST /api/auth/login
+```
+
+The parking-status endpoint is:
+
+```text
+GET /api/spaces
+```
+
+The camera publishes current statuses to `data/live_status.json`. If the
+status becomes older than the configured timeout, the API reports the camera
+as offline and spaces as disconnected.
+
+Do not run two servers on port 8000 at the same time. The legacy
+`app/mobile_api.py` entry point exposes the same `/api/spaces` contract (and
+the backwards-compatible `/api/lots` alias) and also reads the live-status
+file.
+
+## Mobile concept app
+
+Run the concept app:
+
+```powershell
+cd mobile
+npm ci
+npm run web
+```
+
+To run on a phone:
+
+```powershell
+npm start
+```
+
+Scan the QR code with Expo Go. The project uses Expo SDK 58. Use a compatible
+Expo Go version or build a development client if Expo reports an SDK mismatch.
+
+The concept app currently contains sample screens and sample data for:
+
+- Student parking search
+- Availability counts and garage maps
+- Reservation flow
+- Vehicles and permits
+- Parking Services dashboard
+- Plate lookup
+- Camera monitoring
+- Occupancy reports
+- Insights and campus events
+
+Sign in with any `@sjsu.edu` email address (Sign up first for a new one). There
+is no password or email verification in the concept app, and accounts are saved
+on the device only. `admin@sjsu.edu` opens the Parking Services view, and
+`sammy.spartan@sjsu.edu` is the sample student. The Reports screen exports a
+real PDF (on web, choose "Save as PDF" in the print dialog), and the plate
+lookup also finds vehicles and permits registered in the app.
+
+The mobile app starts in sample-data mode. Its in-memory demo state resets when
+the page reloads. Backend login, reservations, and live parking data are being
+connected incrementally.
+
+## Mobile API connection
+
+For a physical phone, `localhost` refers to the phone itself. Run the API on a
+computer reachable from the phone and enter the computer's local network URL,
+for example:
+
+```text
+http://192.168.1.10:8000
+```
+
+The phone and computer must use the same network. The Android emulator usually
+reaches the host computer through:
+
+```text
+http://10.0.2.2:8000
+```
+
+The API currently provides parking availability. Authentication and reservation
+requests will be connected to the mobile screens after the session-token work
+is complete.
+
+## Test the backend modules
+
+Run these from the project root after placing the tests in `tests/`:
 
 ```powershell
 python -m tests.test_auth
@@ -137,35 +295,57 @@ python -m tests.test_reservations
 python -m tests.test_reservation_validation
 ```
 
-If your scripts remain directly under `app/`, replace `tests.` with `app.`.
-The authentication test uses a fake email sender. Practice records are stored
-in temporary databases and disappear afterward.
+If the practice files are still inside `app/`, use `app` instead of `tests`.
+The practice tests use temporary databases, so their records are removed after
+the test finishes.
 
-Check syntax with `python -m compileall -q app tests`. This checks syntax,
-not successful imports or application behavior.
-
-## Current limitations
-
-- Calibration learns locations from detections and assumes one row of four
-  spaces. Incorrect calibration requires restarting with a clear view.
-- API requests run in the camera loop and can pause the display.
-- The camera cannot identify a vehicle swap while its view is disconnected.
-- Database reservation creation still needs a live availability check from
-  the application. The monthly count currently uses UTC calendar boundaries.
-- Reservation timing, account permissions, and concurrent requests need
-  further review before public deployment.
-- A second camera, web UI, and password recovery are future work.
-
-## Dependencies and credentials
-
-`requirements.txt` lists direct external packages. Python already includes
-SQLite, SMTP, password-hashing utilities, and the practice-test utilities.
-Package versions are currently unpinned. Once the full application works in
-a clean environment, record that environment with:
+Check syntax and imports:
 
 ```powershell
-python -m pip freeze > requirements-lock.txt
+python -m compileall -q app
+python -c "from app.main import main; from app.mobile_api import parking_feed; from app.api.main import app; print('All application imports work')"
 ```
 
-Keep API tokens, SMTP credentials, databases, and captured images out of
-public Git commits.
+## Concept-app validation
+
+Run these commands from `mobile/` when the corresponding scripts exist:
+
+```powershell
+npm run typecheck
+npm run lint
+npm run test:map
+npm run export:web
+```
+
+The app's screen documentation is in `docs/screens.md`. Map sources and
+accuracy limits are described in `docs/map-sources.md`.
+
+## Limitations and future work
+
+- The current camera setup assumes one stationary camera and four spaces.
+- Calibration assumes the four spaces are arranged in one row.
+- API requests run in the camera loop and can pause the display.
+- A vehicle swap cannot be identified while a space is disconnected.
+- The mobile app still uses sample data on many screens.
+- Login currently verifies credentials; session-token support is still needed
+  for protected mobile requests.
+- The legacy mobile API now reads the same live-status file as FastAPI.
+- Payment processing, password recovery, push notifications, and a second
+  camera are future work.
+- Add HTTPS, authentication, and a production gateway before public deployment.
+
+## Git and secrets
+
+Do not commit any of the following:
+
+```text
+.venv/
+database/*.db
+parking_lot/
+data/live_status.json
+API tokens
+SMTP keys
+```
+
+Keep the trained model in Git only if the repository and file size policy allow
+it. Otherwise store it separately and document its expected path.
